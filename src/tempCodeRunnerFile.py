@@ -47,7 +47,6 @@ df = df.dropna(subset=["Value"])
 df = df.sort_values(["Year", "Indicator"])
 
 output = DATA_DIR / "pakistan_economic_data.csv"
-
 df.to_csv(output, index=False)
 
 print("\nDownload completed!")
