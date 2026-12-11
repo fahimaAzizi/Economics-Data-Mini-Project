@@ -1,36 +1,43 @@
 
 import pandas as pd
-import matplotlib.pyplot as plt
 from pathlib import Path
 
-# Load cleaned economic data
-df = pd.read_csv("data/pakistan_economic_cleaned.csv")
+# File locations
+input_file = Path("data/pakistan_economic_data.csv")
+output_file = Path("data/pakistan_economic_cleaned.csv")
 
-# Create charts folder
-Path("charts").mkdir(exist_ok=True)
+print("Loading original economic data...")
 
-# Select GDP growth data
-gdp = df[df["Indicator"] == "GDP_Growth"].sort_values("Year")
+# Read original dataset
+df = pd.read_csv(input_file)
 
-# Create GDP growth chart
-plt.figure(figsize=(11, 6))
+print("Original records:", len(df))
 
-plt.plot(
-    gdp["Year"],
-    gdp["Value"],
-    marker="o",
-    linewidth=2,
-    label="GDP Growth"
-)
+# Remove duplicates
+df = df.drop_duplicates()
 
-plt.title("Pakistan GDP Growth (2000–2024)")
-plt.xlabel("Year")
-plt.ylabel("GDP Growth (%)")
-plt.grid(True, alpha=0.3)
-plt.legend()
+# Convert columns to correct data types
+df["Year"] = pd.to_numeric(df["Year"], errors="coerce")
+df["Value"] = pd.to_numeric(df["Value"], errors="coerce")
 
-plt.tight_layout()
-plt.savefig("charts/gdp_growth.png", dpi=300)
-plt.show()
+# Remove invalid records
+df = df.dropna(subset=["Year", "Indicator", "Value"])
 
-print("GDP growth chart saved successfully!")
+# Convert year to integer
+df["Year"] = df["Year"].astype(int)
+
+# Sort dataset
+df = df.sort_values(["Year", "Indicator"])
+
+# Create output folder
+output_file.parent.mkdir(parents=True, exist_ok=True)
+
+# Save cleaned dataset
+df.to_csv(output_file, index=False)
+
+print("\nCleaning completed successfully!")
+print("Total cleaned records:", len(df))
+print("File created:", output_file.resolve())
+
+print("\nFirst five cleaned records:")
+print(df.head())
