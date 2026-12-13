@@ -15,17 +15,19 @@ for indicator in indicators:
     highest = data.loc[data["Value"].idxmax()]
     lowest = data.loc[data["Value"].idxmin()]
 
+    average = data["Value"].mean()
+
     print(f"\nFINDING: {indicator}")
-    print(f"Highest value: {highest['Value']:.2f}% in {int(highest['Year'])}")
-    print(f"Lowest value:  {lowest['Value']:.2f}% in {int(lowest['Year'])}")
-    print(f"Average value: {data['Value'].mean():.2f}%")
+    print(f"Highest: {highest['Value']:.2f}% in {int(highest['Year'])}")
+    print(f"Lowest: {lowest['Value']:.2f}% in {int(lowest['Year'])}")
+    print(f"Average: {average:.2f}%")
 
     first = data.iloc[0]
     last = data.iloc[-1]
 
     print(
-        f"Change from {int(first['Year'])} to {int(last['Year'])}: "
-        f"{first['Value']:.2f}% to {last['Value']:.2f}%"
+        f"2000–2024: {first['Value']:.2f}% to "
+        f"{last['Value']:.2f}%"
     )
 
-print("\nFindings calculated successfully!")
+print("\nAll three findings calculated successfully!")
