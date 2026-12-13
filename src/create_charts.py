@@ -1,43 +1,45 @@
 
 import pandas as pd
+import matplotlib.pyplot as plt
 from pathlib import Path
 
-# File locations
-input_file = Path("data/pakistan_economic_data.csv")
-output_file = Path("data/pakistan_economic_cleaned.csv")
+# Load cleaned economic data
+df = pd.read_csv("data/pakistan_economic_cleaned.csv")
 
-print("Loading original economic data...")
+# Create charts folder
+Path("charts").mkdir(exist_ok=True)
 
-# Read original dataset
-df = pd.read_csv(input_file)
+indicators = {
+    "GDP_Growth": (
+        "Pakistan GDP Growth (2000–2024)",
+        "gdp_growth.png"
+    ),
+    "Inflation": (
+        "Pakistan Inflation (2000–2024)",
+        "inflation.png"
+    ),
+    "Unemployment": (
+        "Pakistan Unemployment (2000–2024)",
+        "unemployment.png"
+    )
+}
 
-print("Original records:", len(df))
+for indicator, (title, filename) in indicators.items():
+    data = df[df["Indicator"] == indicator].sort_values("Year")
 
-# Remove duplicates
-df = df.drop_duplicates()
+    plt.figure(figsize=(11, 6))
+    plt.plot(data["Year"], data["Value"], marker="o", linewidth=2)
 
-# Convert columns to correct data types
-df["Year"] = pd.to_numeric(df["Year"], errors="coerce")
-df["Value"] = pd.to_numeric(df["Value"], errors="coerce")
+    plt.title(title)
+    plt.xlabel("Year")
+    plt.ylabel("Rate (%)")
+    plt.grid(True, alpha=0.3)
 
-# Remove invalid records
-df = df.dropna(subset=["Year", "Indicator", "Value"])
+    plt.tight_layout()
+    output_path = Path("charts") / filename
+    plt.savefig(output_path, dpi=300)
+    plt.close()
 
-# Convert year to integer
-df["Year"] = df["Year"].astype(int)
+    print(f"Saved: {output_path}")
 
-# Sort dataset
-df = df.sort_values(["Year", "Indicator"])
-
-# Create output folder
-output_file.parent.mkdir(parents=True, exist_ok=True)
-
-# Save cleaned dataset
-df.to_csv(output_file, index=False)
-
-print("\nCleaning completed successfully!")
-print("Total cleaned records:", len(df))
-print("File created:", output_file.resolve())
-
-print("\nFirst five cleaned records:")
-print(df.head())
+print("\nAll three economic charts created successfully!")
